@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmaceutical BPF Training Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1e3a5f;
+            --primary-light: #2d5a8f;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --background-color: #0f172a;
+            --surface-color: #1e293b;
+            --surface-light: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #475569;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --card-radius: 16px;
+            --button-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(30, 58, 95, 0.1) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 1rem;
+        }
+
+        .quiz-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 0.3rem;
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--surface-color);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .start-screen h2 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .start-screen p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color), #06b6d4);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: var(--button-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+        }
+
+        .question-section {
+            display: none;
+        }
+
+        .question-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-card {
+            background: var(--surface-color);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, var(--accent-color), #06b6d4);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .question-progress {
+            background: var(--surface-light);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .question-part {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            padding: 1.25rem;
+            border-radius: var(--button-radius);
+            background: var(--surface-light);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-color);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.3s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent-color);
+            background: rgba(14, 165, 233, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.selected {
+            border-color: var(--accent-color);
+            background: rgba(14, 165, 233, 0.15);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--error-color);
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .option-label {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: var(--accent-color);
+            color: white;
+            text-align: center;
+            line-height: 24px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-right: 0.75rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .option-btn.correct .option-label {
+            background: var(--success-color);
+        }
+
+        .option-btn.incorrect .option-label {
+            background: var(--error-color);
+        }
+
+        .option-text {
+            display: inline-block;
+            word-break: break-word;
+        }
+
+        .feedback-box {
+            padding: 1rem 1.25rem;
+            border-radius: var(--button-radius);
+            margin-bottom: 1.5rem;
+            display: none;
+            border-left: 4px solid;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.correct {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .feedback-box.incorrect {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+
+        .explanation-box {
+            background: var(--surface-light);
+            border-left: 4px solid var(--primary-light);
+            padding: 1.25rem;
+            border-radius: var(--button-radius);
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .explanation-box.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        .explanation-title {
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .explanation-content {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .nav-btn {
+            padding: 0.9rem 1.5rem;
+            border-radius: var(--button-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .nav-btn.prev {
+            background: var(--surface-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-btn.next {
+            background: linear-gradient(135deg, var(--accent-color), #06b6d4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+            margin-left: auto;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-container {
+            background: var(--surface-color);
+            border-radius: var(--card-radius);
+            padding: 1.5rem 2rem;
+            margin-top: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--surface-light);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #06b6d4);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--surface-color);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow);
+            display: none;
+        }
+
+        .results-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem auto;
+            box-shadow: 0 10px 40px rgba(14, 165, 233, 0.2);
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .score-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .result-stat {
+            background: var(--surface-light);
+            padding: 1.5rem;
+            border-radius: var(--button-radius);
+            border-top: 3px solid var(--accent-color);
+        }
+
+        .result-stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .result-stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, var(--accent-color), #06b6d4);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: var(--button-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 2rem;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .nav-btn {
+                max-width: 100%;
+            }
+
+            .quiz-stats {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Pharmaceutical BPF Training Quiz</h1>
+                <p>Master Good Manufacturing Practices and pharmaceutical regulations</p>
+                <div class="quiz-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">50</div>
+                        <div class="stat-label">Questions</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Topics</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">Expert</div>
+                        <div class="stat-label">Level</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="start-screen" id="startScreen">
+            <h2>Welcome to the BPF Quiz!</h2>
+            <p>Test your knowledge on pharmaceutical manufacturing, Good Manufacturing Practices (BPF), personnel, documentation, production standards, and quality control. Answer 50 comprehensive questions with detailed explanations.</p>
+            <button class="btn-primary" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <div class="question-section active" id="quizSection">
+            <div class="question-card" id="questionCard"></div>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressText">Question 1 of 50</span>
+                    <span id="scoreText">Score: 0%</span>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn prev" onclick="previousQuestion()" id="prevBtn">← Previous</button>
+                <button class="nav-btn next" onclick="nextQuestion()" id="nextBtn">Next →</button>
+            </div>
+        </div>
+
+        <div class="results-screen" id="resultsScreen">
+            <h2 class="results-title">Quiz Completed! 🎉</h2>
+            <div class="score-circle">
+                <div class="score-value" id="finalScore">0%</div>
+                <div class="score-label">Your Score</div>
+            </div>
+            <div class="results-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="correctCount">0</div>
+                    <div class="result-stat-label">Correct Answers</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="incorrectCount">0</div>
+                    <div class="result-stat-label">Incorrect Answers</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="totalAttempted">0</div>
+                    <div class="result-stat-label">Total Attempted</div>
+                </div>
+            </div>
+            <button class="restart-btn" onclick="restartQuiz()">Take Quiz Again</button>
+        </div>
+
+        <footer>
+            <p>Pharmaceutical BPF Training Quiz | Based on GMP Guidelines and Pharmaceutical Standards</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            // Part 1: Concepts Généraux et Historique
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "Quelle est la définition réglementaire d'un médicament ?",
+                options: [
+                    { text: "Uniquement une substance curative.", letter: "A" },
+                    { text: "Une substance possédant des propriétés curatives ou préventives, ou pouvant établir un diagnostic.", letter: "B" },
+                    { text: "Un produit uniquement destiné à modifier le métabolisme.", letter: "C" },
+                    { text: "Une préparation exclusivement chimique.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Selon la réglementation, un médicament est défini comme toute substance possédant des propriétés curatives ou préventives à l'égard des maladies humaines ou animales, ou pouvant établir un diagnostic médical."
+            },
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "Qu'est-ce qu'une spécialité pharmaceutique ?",
+                options: [
+                    { text: "Un médicament préparé en officine pour un patient précis.", letter: "A" },
+                    { text: "Un médicament préparé à l'avance, revendiqué sous une dénomination spéciale et un conditionnement particulier.", letter: "B" },
+                    { text: "Un produit cosmétique avec des propriétés thérapeutiques.", letter: "C" },
+                    { text: "Une préparation hospitalière simple.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Une spécialité pharmaceutique (ou spécialité-référence/princeps) est un médicament préparé industriellement, revendiqué sous une dénomination spéciale, un conditionnement particulier et destiné à la distribution de masse."
+            },
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "Laquelle de ces phases cliniques correspond à la pharmacovigilance (post-AMM) ?",
+                options: [
+                    { text: "Phase I.", letter: "A" },
+                    { text: "Phase II.", letter: "B" },
+                    { text: "Phase III.", letter: "C" },
+                    { text: "Phase IV.", letter: "D" }
+                ],
+                correct: "D",
+                explanation: "La Phase IV (pharmacovigilance) est la phase post-AMM (après la mise sur le marché) qui surveille la tolérance et les effets indésirables du médicament dans les conditions réelles d'utilisation."
+            },
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "En quelle année l'OMS a-t-elle recommandé pour la première fois l'application des BPF ?",
+                options: [
+                    { text: "1963.", letter: "A" },
+                    { text: "1969.", letter: "B" },
+                    { text: "1992.", letter: "C" },
+                    { text: "2011.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "En 1969, l'OMS (Organisation Mondiale de la Santé) a recommandé pour la première fois l'application des Bonnes Pratiques de Fabrication (BPF)."
+            },
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "Quel organisme a établi les premières GMP en 1963 ?",
+                options: [
+                    { text: "L'ANSM.", letter: "A" },
+                    { text: "L'EMA.", letter: "B" },
+                    { text: "La FDA.", letter: "C" },
+                    { text: "L'OMS.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "La FDA (Food and Drug Administration) aux États-Unis a établi les premières GMP (Good Manufacturing Practices) en 1963, servant de référence mondiale."
+            },
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "Le guide des BPF est divisé en combien de parties principales selon les versions récentes ?",
+                options: [
+                    { text: "Une seule partie globale.", letter: "A" },
+                    { text: "Deux parties (Médicaments et Principes Actifs).", letter: "B" },
+                    { text: "Trois parties (Médicaments, Substances Actives, Documents relatifs aux BPF).", letter: "C" },
+                    { text: "Dix chapitres indépendants.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "Depuis 2011, le guide BPF français est organisé en trois parties : Partie I (Médicaments), Partie II (Substances Actives), et Partie III (Documents relatifs aux BPF)."
+            },
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "Quel est l'objectif principal des BPF ?",
+                options: [
+                    { text: "Augmenter la vitesse de production.", letter: "A" },
+                    { text: "Réduire les coûts de marketing.", letter: "B" },
+                    { text: "Diminuer les risques inhérents à toute production pharmaceutique (contaminations, confusions).", letter: "C" },
+                    { text: "Remplacer les contrôles en laboratoire.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "L'objectif principal des BPF est de minimiser les risques de contamination croisée, de confusion entre produits, et de garantir la qualité des médicaments fabriqués."
+            },
+            {
+                part: "Part 1",
+                partName: "Concepts Généraux et Historique",
+                question: "L'Autorisation de Mise sur le Marché (AMM) est :",
+                options: [
+                    { text: "Facultative pour les génériques.", letter: "A" },
+                    { text: "Un document administratif sans valeur technique.", letter: "B" },
+                    { text: "Un contrat entre l'industriel et l'État garantissant Qualité, Sécurité et Efficacité.", letter: "C" },
+                    { text: "Délivrée uniquement par les hôpitaux.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "L'AMM est un contrat entre l'industriel et l'État qui garantit que le médicament respecte les critères de Qualité, Sécurité et Efficacité requis pour sa commercialisation."
+            },
+            // Part 2: Personnel et Hygiène
+            {
+                part: "Part 2",
+                partName: "Personnel et Hygiène",
+                question: "Quel est l'élément considéré comme la composante la plus importante du système qualité ?",
+                options: [
+                    { text: "Les machines.", letter: "A" },
+                    { text: "Les locaux.", letter: "B" },
+                    { text: "Le personnel.", letter: "C" },
+                    { text: "Les logiciels.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "Le personnel est considéré comme l'élément le plus important du système qualité car c'est lui qui exécute les processus et applique les procédures. Leur formation et sensibilisation sont essentielles."
+            },
+            {
+                part: "Part 2",
+                partName: "Personnel et Hygiène",
+                question: "Quels sont les trois postes clés qui doivent être occupés par des pharmaciens à temps plein ?",
+                options: [
+                    { text: "Directeur RH, Chef de projet, Comptable.", letter: "A" },
+                    { text: "Pharmacien Responsable, Responsable Production, Responsable Contrôle Qualité.", letter: "B" },
+                    { text: "Responsable Maintenance, Responsable Achat, Responsable Ventes.", letter: "C" },
+                    { text: "Agent de sécurité, Logisticien, Nettoyeur.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Les trois postes clés selon les BPF doivent être occupés par des pharmaciens à temps plein : le Pharmacien Responsable, le Responsable Production et le Responsable Contrôle Qualité."
+            },
+            {
+                part: "Part 2",
+                partName: "Personnel et Hygiène",
+                question: "Concernant l'indépendance des services :",
+                options: [
+                    { text: "La Production doit diriger le Contrôle Qualité.", letter: "A" },
+                    { text: "Le Contrôle Qualité doit être indépendant de la Production.", letter: "B" },
+                    { text: "Tous les services doivent rapporter au Responsable Marketing.", letter: "C" },
+                    { text: "L'indépendance n'est pas une exigence des BPF.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Selon les BPF, le Contrôle Qualité doit être indépendant de la Production pour garantir une évaluation objective et impartiale de la conformité des produits."
+            },
+            {
+                part: "Part 2",
+                partName: "Personnel et Hygiène",
+                question: "La formation aux BPF est obligatoire pour :",
+                options: [
+                    { text: "Uniquement le personnel de production.", letter: "A" },
+                    { text: "Uniquement les pharmaciens.", letter: "B" },
+                    { text: "Tout le personnel ayant accès aux zones de fabrication ou aux laboratoires.", letter: "C" },
+                    { text: "Uniquement les nouveaux employés.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "Selon les BPF, tous les employés ayant accès aux zones de fabrication ou aux laboratoires doivent recevoir une formation initiale et répétée aux BPF."
+            },
+            {
+                part: "Part 2",
+                partName: "Personnel et Hygiène",
+                question: "En zone de fabrication, quelle pratique est strictement interdite ?",
+                options: [
+                    { text: "Porter des gants.", letter: "A" },
+                    { text: "Se laver les mains.", letter: "B" },
+                    { text: "Manger, boire ou fumer.", letter: "C" },
+                    { text: "Porter un masque.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "Les BPF interdisent strictement de manger, boire ou fumer en zone de fabrication pour éviter les contaminations du produit."
+            },
+            {
+                part: "Part 2",
+                partName: "Personnel et Hygiène",
+                question: "Que doit faire un employé présentant une lésion cutanée ou une maladie infectieuse ?",
+                options: [
+                    { text: "Continuer à travailler normalement.", letter: "A" },
+                    { text: "Le signaler pour ne pas être en contact avec le produit.", letter: "B" },
+                    { text: "Porter deux paires de gants et rester à son poste.", letter: "C" },
+                    { text: "Travailler uniquement sur le conditionnement secondaire.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Tout employé atteint d'une maladie infectieuse ou présentant une lésion cutanée ouverte doit le signaler pour ne pas entrer en contact direct avec les produits fabriqués."
+            },
+            {
+                part: "Part 2",
+                partName: "Personnel et Hygiène",
+                question: "Un organigramme doit être :",
+                options: [
+                    { text: "Secret.", letter: "A" },
+                    { text: "Verbal.", letter: "B" },
+                    { text: "Clair, à jour et définir les liens hiérarchiques.", letter: "C" },
+                    { text: "Modifié chaque semaine.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "L'organigramme doit être clairement établi, à jour et définir les responsabilités et les liens hiérarchiques pour assurer une gestion organisée et une traçabilité des responsabilités."
+            },
+            // Part 3: Locaux et Matériel
+            {
+                part: "Part 3",
+                partName: "Locaux et Matériel",
+                question: "Pour éviter la contamination croisée, les locaux doivent être :",
+                options: [
+                    { text: "Ouverts sur l'extérieur.", letter: "A" },
+                    { text: "Agencés selon un flux logique des opérations.", letter: "B" },
+                    { text: "Entièrement en bois.", letter: "C" },
+                    { text: "Sans système de ventilation.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Les locaux doivent être agencés selon un flux logique des opérations de fabrication pour minimiser les risques de contamination croisée."
+            },
+            {
+                part: "Part 3",
+                partName: "Locaux et Matériel",
+                question: "Comment doivent être les surfaces (murs, sols) en zone de production ?",
+                options: [
+                    { text: "Poreuses pour absorber l'humidité.", letter: "A" },
+                    { text: "Rugueuses.", letter: "B" },
+                    { text: "Lisses, sans fissures et faciles à nettoyer.", letter: "C" },
+                    { text: "Décorées avec des papiers peints.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "Les surfaces en zone de production doivent être lisses, sans fissures et faciles à nettoyer pour éviter l'accumulation de poussières et microbes."
+            },
+            {
+                part: "Part 3",
+                partName: "Locaux et Matériel",
+                question: "Les zones de pesée des matières premières :",
+                options: [
+                    { text: "Doivent être situées n'importe où dans l'usine.", letter: "A" },
+                    { text: "Doivent être spécifiquement conçues pour éviter les poussières et les contaminations.", letter: "B" },
+                    { text: "Sont facultatives si on compte les unités.", letter: "C" },
+                    { text: "Se font toujours à l'extérieur.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Les zones de pesée des matières premières doivent être spécifiquement conçues et isolées pour éviter les générations de poussières et les contaminations croisées."
+            },
+            {
+                part: "Part 3",
+                partName: "Locaux et Matériel",
+                question: "Les vestiaires et sanitaires doivent :",
+                options: [
+                    { text: "Communiquer directement avec les salles de fabrication.", letter: "A" },
+                    { text: "Être séparés des zones de production mais facilement accessibles.", letter: "B" },
+                    { text: "Être absents pour gagner de l'espace.", letter: "C" },
+                    { text: "Être partagés avec le personnel administratif sans séparation.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Les vestiaires et sanitaires doivent être séparés des zones de production mais facilement accessibles au personnel pour maintenir l'hygiène."
+            },
+            {
+                part: "Part 3",
+                partName: "Locaux et Matériel",
+                question: "Un matériel défectueux doit être :",
+                options: [
+                    { text: "Laissé sur place.", letter: "A" },
+                    { text: "Étiqueté \"Défectueux\" ou retiré de la zone.", letter: "B" },
+                    { text: "Utilisé uniquement pour les produits non stériles.", letter: "C" },
+                    { text: "Réparé pendant que la machine tourne.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Tout matériel défectueux doit être clairement étiqueté 'Défectueux' ou retiré immédiatement de la zone de production pour éviter les risques d'utilisation."
+            },
+            {
+                part: "Part 3",
+                partName: "Locaux et Matériel",
+                question: "L'étalonnage des balances doit être :",
+                options: [
+                    { text: "Fait une fois lors de l'achat.", letter: "A" },
+                    { text: "Périodique avec enregistrement des résultats.", letter: "B" },
+                    { text: "Fait uniquement si le produit est faux.", letter: "C" },
+                    { text: "Réalisé par le personnel d'entretien sans formation.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "L'étalonnage des balances doit être effectué périodiquement selon les règles de métrologie, avec enregistrement des résultats pour assurer la traçabilité."
+            },
+            // Part 4: Documentation
+            {
+                part: "Part 4",
+                partName: "Documentation",
+                question: "Quelle est la devise de l'Assurance Qualité en matière de documentation ?",
+                options: [
+                    { text: "\"Ce qui n'est pas écrit n'existe pas.\"", letter: "A" },
+                    { text: "\"Le papier est inutile à l'ère du numérique.\"", letter: "B" },
+                    { text: "\"Faire d'abord, écrire plus tard.\"", letter: "C" },
+                    { text: "\"Seuls les résultats comptent.\"", letter: "D" }
+                ],
+                correct: "A",
+                explanation: "La devise de l'Assurance Qualité en documentation est \"Ce qui n'est pas écrit n'existe pas\", soulignant l'importance cruciale de la traçabilité écrite."
+            },
+            {
+                part: "Part 4",
+                partName: "Documentation",
+                question: "Un dossier de lot contient :",
+                options: [
+                    { text: "Le CV de tous les employés.", letter: "A" },
+                    { text: "L'historique complet de la fabrication et du contrôle de ce lot spécifique.", letter: "B" },
+                    { text: "Uniquement la facture du client.", letter: "C" },
+                    { text: "La liste des concurrents.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Le dossier de lot contient l'historique complet de la fabrication et du contrôle du lot, permettant la traçabilité totale du produit."
+            },
+            {
+                part: "Part 4",
+                partName: "Documentation",
+                question: "Combien de temps les documents de fabrication doivent-ils être conservés ?",
+                options: [
+                    { text: "1 mois.", letter: "A" },
+                    { text: "Jusqu'à la vente du lot.", letter: "B" },
+                    { text: "Au moins un an après la date de péremption du lot.", letter: "C" },
+                    { text: "Indéfiniment.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "Selon les BPF, les documents de fabrication doivent être conservés au minimum 1 an après la date de péremption du lot pour permettre les investigations en cas de problème."
+            },
+            {
+                part: "Part 4",
+                partName: "Documentation",
+                question: "Les instructions écrites (Procédures) servent à :",
+                options: [
+                    { text: "Décorer les bureaux.", letter: "A" },
+                    { text: "Éviter les erreurs liées aux communications verbales.", letter: "B" },
+                    { text: "Rendre le travail plus lent.", letter: "C" },
+                    { text: "Augmenter le nombre de pages du dossier d'AMM.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Les instructions écrites (procédures) sont essentielles pour éviter les erreurs liées aux communications verbales et assurer la cohérence des opérations."
+            },
+            {
+                part: "Part 4",
+                partName: "Documentation",
+                question: "Que doit-on faire si on fait une erreur en remplissant un document manuel ?",
+                options: [
+                    { text: "Utiliser du correcteur blanc (Blanco).", letter: "A" },
+                    { text: "Raturer pour que ce soit illisible.", letter: "B" },
+                    { text: "Barrer proprement, écrire la correction, dater et signer.", letter: "C" },
+                    { text: "Jeter la page et recommencer.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "Les erreurs sur les documents doivent être barrées proprement (pas recouvertes), corrigées, datées et signées pour maintenir la traçabilité."
+            },
+            {
+                part: "Part 4",
+                partName: "Documentation",
+                question: "La signature d'un document par une personne compétente signifie :",
+                options: [
+                    { text: "Qu'elle a vu le papier.", letter: "A" },
+                    { text: "Qu'elle approuve et prend la responsabilité du contenu.", letter: "B" },
+                    { text: "Que le document est définitif et ne sera jamais révisé.", letter: "C" },
+                    { text: "Qu'elle est le directeur de l'entreprise.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "La signature d'un document par une personne compétente signifie qu'elle approuve le contenu et prend l'entière responsabilité de ce qui est décrit."
+            },
+            // Part 5: Production et Achat
+            {
+                part: "Part 5",
+                partName: "Production et Achat",
+                question: "L'achat des matières premières doit se faire auprès de :",
+                options: [
+                    { text: "N'importe quel fournisseur le moins cher.", letter: "A" },
+                    { text: "Fournisseurs agréés et évalués.", letter: "B" },
+                    { text: "Particuliers sur internet.", letter: "C" },
+                    { text: "Pharmacies d'officine uniquement.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "L'achat des matières premières doit obligatoirement être effectué auprès de fournisseurs agréés et évalués pour assurer la qualité et la traçabilité."
+            },
+            {
+                part: "Part 5",
+                partName: "Production et Achat",
+                question: "Qu'est-ce que la \"Quarantaine\" ?",
+                options: [
+                    { text: "Une période de 40 jours d'attente obligatoire.", letter: "A" },
+                    { text: "L'isolement physique ou administratif des produits en attente de décision (libération ou refus).", letter: "B" },
+                    { text: "Un local de stockage pour les produits périmés.", letter: "C" },
+                    { text: "Une zone réservée au personnel malade.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "La quarantaine est l'isolement physique ou administratif des produits en attente de décision quant à leur libération ou refus de commercialisation."
+            },
+            {
+                part: "Part 5",
+                partName: "Production et Achat",
+                question: "La validation des procédés permet de :",
+                options: [
+                    { text: "Vérifier que le procédé est capable de produire de façon répétitive un produit conforme.", letter: "A" },
+                    { text: "Réduire le temps de mélange.", letter: "B" },
+                    { text: "Supprimer le contrôle qualité final.", letter: "C" },
+                    { text: "Changer la formule sans prévenir.", letter: "D" }
+                ],
+                correct: "A",
+                explanation: "La validation des procédés permet de démontrer de façon documentée que le procédé est capable de produire de manière répétée un produit conforme aux spécifications."
+            },
+            {
+                part: "Part 5",
+                partName: "Production et Achat",
+                question: "Un produit \"Non Conforme\" doit être :",
+                options: [
+                    { text: "Mélangé avec un bon lot.", letter: "A" },
+                    { text: "Étiqueté clairement et stocké en zone séparée (rejeté).", letter: "B" },
+                    { text: "Vendu à prix réduit.", letter: "C" },
+                    { text: "Jeté dans la poubelle commune immédiatement.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Un produit non conforme doit être clairement étiqueté et stocké en zone séparée (rejeté) dans l'attente d'une décision concernant son sort."
+            },
+            {
+                part: "Part 5",
+                partName: "Production et Achat",
+                question: "Le conditionnement primaire est celui qui :",
+                options: [
+                    { text: "Est en contact direct avec le médicament.", letter: "A" },
+                    { text: "Sert uniquement au transport (carton).", letter: "B" },
+                    { text: "Contient la notice.", letter: "C" },
+                    { text: "Est réalisé en premier par le fournisseur.", letter: "D" }
+                ],
+                correct: "A",
+                explanation: "Le conditionnement primaire est le conditionnement qui est en contact direct avec le médicament (flacon, ampoule, plaquette, etc.)."
+            },
+            // Part 6: Contrôle de la Qualité
+            {
+                part: "Part 6",
+                partName: "Contrôle de la Qualité",
+                question: "Le prélèvement des échantillons (échantillonnage) doit être :",
+                options: [
+                    { text: "Aléatoire sans règle.", letter: "A" },
+                    { text: "Représentatif du lot et fait selon une procédure écrite.", letter: "B" },
+                    { text: "Réalisé uniquement sur le premier carton reçu.", letter: "C" },
+                    { text: "Toujours fait par le chauffeur du camion.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "L'échantillonnage doit être représentatif du lot et effectué selon une procédure écrite et approuvée pour assurer la fiabilité des résultats."
+            },
+            {
+                part: "Part 6",
+                partName: "Contrôle de la Qualité",
+                question: "L'échantillon de réserve (échantillon de référence) sert à :",
+                options: [
+                    { text: "Être vendu en cas de rupture de stock.", letter: "A" },
+                    { text: "Permettre un contrôle ultérieur en cas de réclamation ou litige.", letter: "B" },
+                    { text: "Servir de cadeau aux visiteurs.", letter: "C" },
+                    { text: "Être analysé tous les jours.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "L'échantillon de réserve permet un contrôle ultérieur en cas de réclamation, de litige ou d'investigation après la distribution du produit."
+            },
+            {
+                part: "Part 6",
+                partName: "Contrôle de la Qualité",
+                question: "Le bulletin d'analyse (ou certificat d'analyse) récapitule :",
+                options: [
+                    { text: "Les heures de travail des analystes.", letter: "A" },
+                    { text: "Les résultats obtenus par rapport aux spécifications.", letter: "B" },
+                    { text: "Le prix du produit fini.", letter: "C" },
+                    { text: "La météo lors de la fabrication.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Le bulletin/certificat d'analyse récapitule les résultats obtenus lors du contrôle du produit et confirme sa conformité aux spécifications."
+            },
+            {
+                part: "Part 6",
+                partName: "Contrôle de la Qualité",
+                question: "Le suivi de la stabilité permet de :",
+                options: [
+                    { text: "Vérifier si le flacon est stable sur la table.", letter: "A" },
+                    { text: "Déterminer la durée de conservation (péremption) et les conditions de stockage.", letter: "B" },
+                    { text: "Mesurer la vitesse de la machine.", letter: "C" },
+                    { text: "Tester la solidité du carton.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Le suivi de la stabilité permet de déterminer la durée de conservation (date de péremption) et les conditions de stockage requises pour le produit."
+            },
+            {
+                part: "Part 6",
+                partName: "Contrôle de la Qualité",
+                question: "Qui décide de la libération finale d'un lot pour la vente ?",
+                options: [
+                    { text: "Le chef d'équipe production.", letter: "A" },
+                    { text: "Le responsable du Contrôle Qualité (ou Pharmacien Responsable).", letter: "B" },
+                    { text: "Le client.", letter: "C" },
+                    { text: "Le service marketing.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "La libération finale d'un lot pour la vente doit être décidée par le responsable du Contrôle Qualité ou le Pharmacien Responsable après vérification de la conformité."
+            },
+            // Part 7: Système de Qualité et ICH
+            {
+                part: "Part 7",
+                partName: "Système de Qualité et ICH",
+                question: "Que signifie l'acronyme ICH ?",
+                options: [
+                    { text: "International Council for Harmonisation.", letter: "A" },
+                    { text: "Inspection de Contrôle d'Hygiène.", letter: "B" },
+                    { text: "Industrie de Chimie Humaine.", letter: "C" },
+                    { text: "Institut de Certification de l'Habitat.", letter: "D" }
+                ],
+                correct: "A",
+                explanation: "ICH signifie \"International Council for Harmonisation\" (Conférence Internationale d'Harmonisation) qui harmonise les exigences réglementaires entre les États-Unis, le Japon et l'Union Européenne."
+            },
+            {
+                part: "Part 7",
+                partName: "Système de Qualité et ICH",
+                question: "Quel guide ICH traite du \"Management du Risque Qualité\" ?",
+                options: [
+                    { text: "ICH Q8.", letter: "A" },
+                    { text: "ICH Q10.", letter: "B" },
+                    { text: "ICH Q9.", letter: "C" },
+                    { text: "ICH Q7.", letter: "D" }
+                ],
+                correct: "C",
+                explanation: "ICH Q9 traite du Management du Risque Qualité et fournit les outils et méthodologies pour évaluer et maîtriser les risques qualité."
+            },
+            {
+                part: "Part 7",
+                partName: "Système de Qualité et ICH",
+                question: "Le guide ICH Q10 définit :",
+                options: [
+                    { text: "Le développement pharmaceutique.", letter: "A" },
+                    { text: "Le Système Qualité Pharmaceutique (PQS).", letter: "B" },
+                    { text: "Les essais cliniques.", letter: "C" },
+                    { text: "La gestion des déchets.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "ICH Q10 définit le Système Qualité Pharmaceutique (PQS) et établit les principes pour un système de qualité efficace tout au long du cycle de vie du produit."
+            },
+            {
+                part: "Part 7",
+                partName: "Système de Qualité et ICH",
+                question: "Le concept de \"Cycle de vie du produit\" inclut :",
+                options: [
+                    { text: "Uniquement la vente.", letter: "A" },
+                    { text: "Du développement à l'abandon définitif du produit.", letter: "B" },
+                    { text: "Uniquement la phase de fabrication.", letter: "C" },
+                    { text: "La période de garantie de la machine.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Le cycle de vie du produit inclut toutes les étapes du développement initial jusqu'à l'abandon définitif du produit, y compris la phase commerciale."
+            },
+            {
+                part: "Part 7",
+                partName: "Système de Qualité et ICH",
+                question: "L'amélioration continue (Roue de Deming) repose sur le cycle :",
+                options: [
+                    { text: "Acheter, Produire, Vendre, Encaisser.", letter: "A" },
+                    { text: "Prévoir, Faire, Vérifier, Agir (PDCA).", letter: "B" },
+                    { text: "Écrire, Lire, Apprendre, Oublier.", letter: "C" },
+                    { text: "Chercher, Trouver, Perdre, Recommencer.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "La Roue de Deming repose sur le cycle PDCA : Plan (Prévoir), Do (Faire), Check (Vérifier), Act (Agir), permettant l'amélioration continue."
+            },
+            {
+                part: "Part 7",
+                partName: "Système de Qualité et ICH",
+                question: "La \"Revue de Direction\" sert à :",
+                options: [
+                    { text: "Évaluer la performance du système qualité et engager des ressources.", letter: "A" },
+                    { text: "Changer le directeur.", letter: "B" },
+                    { text: "Faire une fête annuelle.", letter: "C" },
+                    { text: "Inspecter les casiers des employés.", letter: "D" }
+                ],
+                correct: "A",
+                explanation: "La Revue de Direction évalue la performance du système qualité, identifie les améliorations nécessaires et engage les ressources appropriées."
+            },
+            {
+                part: "Part 7",
+                partName: "Système de Qualité et ICH",
+                question: "Le \"Quality by Design\" (QbD) signifie :",
+                options: [
+                    { text: "Que le produit doit être joli.", letter: "A" },
+                    { text: "Que la qualité doit être pensée et construite dès la conception du produit (ICH Q8).", letter: "B" },
+                    { text: "Que le design de l'emballage est le plus important.", letter: "C" },
+                    { text: "Que le contrôle final suffit à garantir la qualité.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Quality by Design (QbD) selon ICH Q8 signifie que la qualité doit être construite depuis la conception du produit et du procédé, et non simplement vérifiée à la fin."
+            },
+            // Part 8: Divers et Synthèse
+            {
+                part: "Part 8",
+                partName: "Divers et Synthèse",
+                question: "La contamination croisée est :",
+                options: [
+                    { text: "La contamination d'une matière par une autre.", letter: "A" },
+                    { text: "Une erreur de calcul.", letter: "B" },
+                    { text: "Une maladie du personnel.", letter: "C" },
+                    { text: "Le mélange de deux lots identiques.", letter: "D" }
+                ],
+                correct: "A",
+                explanation: "La contamination croisée est le transfert involontaire de contamination d'une matière première ou d'un produit à un autre, due à une séparation insuffisante."
+            },
+            {
+                part: "Part 8",
+                partName: "Divers et Synthèse",
+                question: "Une déviation (ou anomalie) doit être :",
+                options: [
+                    { text: "Cachée pour éviter les sanctions.", letter: "A" },
+                    { text: "Enregistrée, analysée et faire l'objet d'une enquête.", letter: "B" },
+                    { text: "Corrigée verbalement.", letter: "C" },
+                    { text: "Ignorée si le produit semble correct.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Toute déviation doit être enregistrée, analysée en profondeur et faire l'objet d'une enquête pour identifier les causes et mettre en place des actions correctives."
+            },
+            {
+                part: "Part 8",
+                partName: "Divers et Synthèse",
+                question: "L'auto-inspection a pour but de :",
+                options: [
+                    { text: "Surveiller les employés pour les licencier.", letter: "A" },
+                    { text: "Vérifier l'application des BPF et proposer des actions correctives.", letter: "B" },
+                    { text: "Préparer uniquement la visite de la police.", letter: "C" },
+                    { text: "Remplacer les audits externes.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "L'auto-inspection a pour but de vérifier l'application des BPF dans l'entreprise et de proposer des actions correctives pour les non-conformités identifiées."
+            },
+            {
+                part: "Part 8",
+                partName: "Divers et Synthèse",
+                question: "Les \"CAPA\" sont :",
+                options: [
+                    { text: "Des chapeaux de protection.", letter: "A" },
+                    { text: "Des Actions Correctives et Actions Préventives.", letter: "B" },
+                    { text: "Des Certificats d'Achat de Produits Actifs.", letter: "C" },
+                    { text: "Des tests de capacité de production.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "CAPA signifie Actions Correctives et Actions Préventives. Les CAPA permettent de corriger les problèmes identifiés et de prévenir leur réapparition."
+            },
+            {
+                part: "Part 8",
+                partName: "Divers et Synthèse",
+                question: "La traçabilité permet de remonter :",
+                options: [
+                    { text: "Du produit fini jusqu'aux matières premières.", letter: "A" },
+                    { text: "Uniquement jusqu'à la date de fabrication.", letter: "B" },
+                    { text: "Uniquement jusqu'au nom de l'acheteur.", letter: "C" },
+                    { text: "Au prix de revient.", letter: "D" }
+                ],
+                correct: "A",
+                explanation: "La traçabilité permet de remonter du produit fini jusqu'aux matières premières utilisées, ce qui est essentiel en cas de rappel ou de problème qualité."
+            },
+            {
+                part: "Part 8",
+                partName: "Divers et Synthèse",
+                question: "Dans les BPF, la \"sécurité\" concerne :",
+                options: [
+                    { text: "Uniquement la sécurité incendie des locaux.", letter: "A" },
+                    { text: "La sécurité d'emploi du médicament pour le patient.", letter: "B" },
+                    { text: "La protection contre le vol.", letter: "C" },
+                    { text: "Le mot de passe des ordinateurs.", letter: "D" }
+                ],
+                correct: "B",
+                explanation: "Dans les BPF, la \"sécurité\" concerne principalement la sécurité d'emploi du médicament pour le patient, ce qui inclut la qualité et l'absence de contaminants."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let quizStarted = false;
+
+        function startQuiz() {
+            quizStarted = true;
+            document.getElementById('startScreen').style.display = 'none';
+            showQuestion();
+            updateProgress();
+            document.getElementById('quizSection').classList.add('active'); // Ensure quiz section is visible
+        }
+
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            let html = `
+                <div class="question-header">
+                    <div>
+                        <div class="question-number">
+                            <span class="question-number-badge">${currentQuestion + 1}</span>
+                            Question ${currentQuestion + 1}
+                        </div>
+                        <span class="question-part">${question.part}: ${question.partName}</span>
+                    </div>
+                    <div class="question-progress">${currentQuestion + 1} / ${quizData.length}</div>
+                </div>
+                <div class="question-text">${question.question}</div>
+                <div class="options-grid">
+            `;
+
+            question.options.forEach(option => {
+                const isSelected = answers[currentQuestion] === option.letter;
+                const isCorrect = option.letter === question.correct;
+                let classes = 'option-btn';
+                // Apply classes for styling based on selection and correctness
+                if (answers.hasOwnProperty(currentQuestion)) { // Check if question has been answered
+                    if (isSelected) {
+                        classes += isCorrect ? ' correct' : ' incorrect';
+                    }
+                } else if (isSelected) { // If not yet answered but selected (shouldn't happen with current logic but good practice)
+                    classes += ' selected';
+                }
+                
+                html += `
+                    <button class="${classes}" onclick="selectAnswer('${option.letter}')">
+                        <span class="option-label">${option.letter}</span>
+                        <span class="option-text">${option.text}</span>
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+
+            // Display feedback and explanation if the question has been answered
+            if (answers.hasOwnProperty(currentQuestion)) {
+                const isCorrect = answers[currentQuestion] === question.correct;
+                html += `
+                    <div class="feedback-box show ${isCorrect ? 'correct' : 'incorrect'}">
+                        ${isCorrect ? '✓ Correct!' : '✗ Incorrect'}
+                    </div>
+                    <div class="explanation-box show">
+                        <div class="explanation-title">📚 Explanation</div>
+                        <div class="explanation-content">${question.explanation}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('questionCard').innerHTML = html;
+            updateButtons();
+        }
+
+        function selectAnswer(letter) {
+            // Only allow selection if the question hasn't been answered yet
+            if (!answers.hasOwnProperty(currentQuestion)) {
+                answers[currentQuestion] = letter;
+                showQuestion(); // Re-render the question to apply correct/incorrect styling
+                updateProgress();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion();
+                updateProgress();
+                window.scrollTo(0, 0); // Scroll to top for new question
+            } else {
+                showResults();
+                window.scrollTo(0, 0); // Scroll to top for results
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+                updateProgress();
+                window.scrollTo(0, 0); // Scroll to top for new question
+            }
+        }
+
+        function updateButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === quizData.length - 1 ? 'Finish' : 'Next →';
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(answers).length;
+            const correctCount = Object.keys(answers).filter(i => answers[i] === quizData[i].correct).length;
+            const percentage = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+            document.getElementById('progressFill').style.width = ((currentQuestion + 1) / quizData.length * 100) + '%';
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            document.getElementById('scoreText').textContent = `Score: ${percentage}%`;
+        }
+
+        function showResults() {
+            const correct = Object.keys(answers).filter(i => answers[i] === quizData[i].correct).length;
+            const attempted = Object.keys(answers).length;
+            const percentage = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+            document.getElementById('finalScore').textContent = percentage + '%';
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = attempted - correct;
+            document.getElementById('totalAttempted').textContent = attempted;
+
+            document.getElementById('quizSection').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            quizStarted = false;
+            document.getElementById('quizSection').classList.remove('active'); // Hide current questions
+            document.getElementById('resultsScreen').classList.remove('active'); // Hide results
+            document.getElementById('startScreen').style.display = 'block'; // Show start screen
+        }
+
+        // Initial setup for buttons
+        updateButtons();
+    </script>
+</body>
+</html>
